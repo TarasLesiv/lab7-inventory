@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Search</title>
+</head>
+<body>
+  <h1>Inventory Search</h1>
+  <form action="/search" method="post">
+    <label for="id">ID:</label>
+    <input type="text" id="id" name="id" inputmode="numeric" required>
+    <br><br>
+    <input type="checkbox" id="includePhoto" name="includePhoto" value="on">
+    <label for="includePhoto">Include photo link in result</label>
+    <br><br>
+    <button type="submit">Search</button>
+  </form>
+  <p><a href="/register-form">Register an item</a> · <a href="/docs">API documentation</a></p>
+</body>
+</html>
