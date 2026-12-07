@@ -241,57 +241,7 @@
       ]
     },
     {
-      "name": "10 Delete item",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/api/items/{{itemId}}"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('item deleted with no content', () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "11 Unknown item route -> 404",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/items/999999999"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('unknown item is not found', () => pm.response.to.have.status(404));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "12 Forms - registration page",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/register-form"
-      }
-    },
-    {
-      "name": "13 Forms - search page",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/search-form"
-      }
-    },
-    {
-      "name": "14 Search form POST (urlencoded)",
+      "name": "10 Search form POST (urlencoded)",
       "request": {
         "method": "POST",
         "header": [
@@ -332,7 +282,7 @@
       ]
     },
     {
-      "name": "15 Unsupported method on known path -> 405",
+      "name": "11 Unsupported method on known path -> 405",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/api/items/{{itemId}}"
@@ -349,6 +299,56 @@
           }
         }
       ]
+    },
+    {
+      "name": "12 Delete item",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/items/{{itemId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('item deleted with no content', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Unknown item route -> 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/999999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('unknown item is not found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Forms - registration page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/register-form"
+      }
+    },
+    {
+      "name": "15 Forms - search page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search-form"
+      }
     }
   ]
 }
