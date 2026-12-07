@@ -1,0 +1,50 @@
+# Start containers first; commands are for bash/Git Bash and curl.
+# 1 Health
+curl -i http://localhost:8080/health
+
+# 2 Browser forms
+curl -i http://localhost:8080/register-form
+curl -i http://localhost:8080/search-form
+
+# 3 Register JSON item (201; response Location and generated id)
+curl -i -X POST http://localhost:8080/api/items -H 'Content-Type: application/json' -d '{"name":"Projector Epson","description":"Room 204"}'
+
+# 4 Missing required name (400)
+curl -i -X POST http://localhost:8080/api/items -H 'Content-Type: application/json' -d '{"name":"  "}'
+
+# 5 List items (200)
+curl -i http://localhost:8080/api/items
+
+# 6 Get one item (replace 1 with returned id)
+curl -i http://localhost:8080/api/items/1
+
+# 7 Partial update with PATCH (200)
+curl -i -X PATCH http://localhost:8080/api/items/1 -H 'Content-Type: application/json' -d '{"description":"Updated description"}'
+
+# 8 Replace photo from multipart (choose an actual image file)
+curl -i -X PUT http://localhost:8080/api/items/1/photo -F 'photo=@./your-image.jpg'
+
+# 9 Get photo; response Content-Type should be image/jpeg or another image MIME
+curl -i http://localhost:8080/api/items/1/photo
+
+# 10 Item without photo (404 PHOTO_NOT_FOUND); try a newly created JSON item
+curl -i http://localhost:8080/api/items/1/photo
+
+# 11 Invalid identifier (400)
+curl -i http://localhost:8080/api/items/not-a-number
+
+# 12 Missing item (404)
+curl -i http://localhost:8080/api/items/999999999
+
+# 13 Unsupported method on known path (405 + Allow)
+curl -i -X POST http://localhost:8080/api/items/1
+
+# 14 Unknown path (404)
+curl -i http://localhost:8080/api/not-a-route
+
+# 15 Delete item and associated photo (204)
+curl -i -X DELETE http://localhost:8080/api/items/1
+
+# Search form POSTs application/x-www-form-urlencoded fields from /search-form.
+# The browser omits includePhoto entirely when its checkbox is unchecked.
+# Form registration is easiest to test in browser at /register-form.
