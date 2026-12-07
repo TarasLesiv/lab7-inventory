@@ -1,0 +1,552 @@
+openapi: 3.0.3
+info:
+  title: Inventory Service API
+  version: 1.0.0
+  description: Inventory records with JSON API, HTML forms and image upload support.
+servers:
+  - url: http://localhost:8080
+    description: Local Docker Compose service
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Check application and PostgreSQL health
+      responses:
+        "200":
+          description: Database is available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /register-form:
+    get:
+      operationId: getRegistrationForm
+      summary: Return HTML registration form
+      responses:
+        "200":
+          description: Registration HTML page
+          content:
+            text/html:
+              schema:
+                type: string
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /search-form:
+    get:
+      operationId: getSearchForm
+      summary: Return HTML item search form
+      responses:
+        "200":
+          description: Search HTML page
+          content:
+            text/html:
+              schema:
+                type: string
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /register:
+    post:
+      operationId: registerFromForm
+      summary: Register an item using the browser multipart form
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - inventory_name
+              properties:
+                inventory_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                description:
+                  type: string
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: HTML confirmation page
+        "400":
+          description: Missing or invalid item name
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Photo exceeds 5 MB
+        "415":
+          description: File is not a supported image
+        "500":
+          description: Internal server error
+  /search:
+    post:
+      operationId: searchFromForm
+      summary: Search an item using the browser URL-encoded form
+      responses:
+        "200":
+          description: HTML result page
+        "400":
+          description: Invalid identifier
+        "404":
+          description: Item not found
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: integer
+                  minimum: 1
+                includePhoto:
+                  type: string
+                  enum:
+                    - on
+                  description: Checkbox value; omitted when unchecked
+  /api/items:
+    post:
+      operationId: createItemJson
+      summary: Create an item from JSON; photo may be added later
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "201":
+          description: Item created
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /api/items/1
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    get:
+      operationId: listItems
+      summary: List inventory items as JSON
+      responses:
+        "200":
+          description: Items list
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Item"
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/items/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ItemId"
+    get:
+      operationId: getItem
+      summary: Get one item as JSON
+      responses:
+        "200":
+          description: Item record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Invalid identifier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: updateItem
+      summary: Partially update name and/or description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemPatch"
+      responses:
+        "200":
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Invalid update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteItem
+      summary: Delete item and its photo
+      responses:
+        "204":
+          description: Deleted; no response body
+        "400":
+          description: Invalid identifier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/items/{id}/photo:
+    parameters:
+      - $ref: "#/components/parameters/ItemId"
+    get:
+      operationId: getItemPhoto
+      summary: Return image bytes for inline display in browser
+      responses:
+        "200":
+          description: Image bytes with their image MIME type
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/gif:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Item or photo not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      operationId: replaceItemPhoto
+      summary: Replace item's photo
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - photo
+              properties:
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Photo replaced
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "400":
+          description: Missing photo or invalid identifier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          description: The path exists but does not support the requested HTTP method;
+            response includes the Allow header
+          headers:
+            Allow:
+              schema:
+                type: string
+                example: GET, PATCH, DELETE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Photo exceeds 5 MB
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "415":
+          description: Unsupported or invalid image file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  parameters:
+    ItemId:
+      name: id
+      in: path
+      required: true
+      description: Positive integer identifier generated by the database
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+  schemas:
+    ItemInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Projector Epson
+        description:
+          type: string
+          example: Projector in room 204
+    ItemPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+    Item:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - photoUrl
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: Projector Epson
+        description:
+          type: string
+          example: Projector in room 204
+        photoUrl:
+          type: string
+          nullable: true
+          example: /api/items/1/photo
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        database:
+          type: string
+          example: connected
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              example: ITEM_NOT_FOUND
+            message:
+              type: string
+              example: Inventory item was not found
